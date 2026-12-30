@@ -266,6 +266,12 @@
     launcher.hidden = true;
     STARTS[flow]();
   }
+  // re-enter full screen on the next tap if it was dropped by accident
+  document.addEventListener('pointerup', () => {
+    if (!standalone && launcher.hidden && !document.fullscreenElement && document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+    }
+  }, true);
   launcher.querySelectorAll('[data-flow]').forEach(b => b.addEventListener('click', () => start(b.dataset.flow)));
 
   // Hold the top-left corner for 1.5 s to return to the start menu.
