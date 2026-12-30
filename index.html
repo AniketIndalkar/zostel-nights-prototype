@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Zostel Nights</title>
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Zostel Nights">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; overscroll-behavior: none;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  body { display: flex; justify-content: center; align-items: flex-start;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  #stage { position: relative; overflow: hidden; background: #000; }
+  .screen { position: absolute; inset: 0; background: #000; will-change: transform, opacity; }
+  .canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; }
+  .canvas img.bg, .inner > img { display: block; width: 100%; }
+  .scroller { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain; scrollbar-width: none; }
+  .scroller::-webkit-scrollbar { display: none; }
+  .inner { position: relative; }
+  .fixed { position: absolute; inset: 0; pointer-events: none; }
+  .fixed > * { pointer-events: auto; }
+  img.fx, img.spin { position: absolute; display: block; }
+  img.spin { animation: spin 0.9s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .hs { position: absolute; padding: 0; margin: 0; border: 0; background: transparent; cursor: pointer;
+    border-radius: 8px; transition: background .15s; }
+  .hs:focus { outline: none; }
+  .screen.hint .hs { background: rgba(255, 120, 80, .28); box-shadow: 0 0 0 1px rgba(255, 120, 80, .7) inset; }
+  /* transitions */
+  .in-right { animation: inR .3s ease-out both; } .out-left { animation: outL .3s ease-out both; }
+  .in-left { animation: inL .3s ease-out both; } .out-right { animation: outR .3s ease-out both; }
+  .fade-in { animation: fadeIn .3s ease-out both; } .fade-out { animation: fadeOut .3s ease-out both; }
+  .in-up { animation: inUp .32s ease-out both; } .out-down { animation: outDown .3s ease-in both; }
+  .stay, .stay-under { animation: none; }
+  @keyframes inR { from { transform: translateX(100%); } to { transform: none; } }
+  @keyframes outL { to { transform: translateX(-30%); opacity: .6; } }
+  @keyframes inL { from { transform: translateX(-30%); opacity: .6; } to { transform: none; opacity: 1; } }
+  @keyframes outR { to { transform: translateX(100%); } }
+  .out-right { z-index: 2; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fadeOut { to { opacity: 0; } }
+  @keyframes inUp { from { transform: translateY(100%); } to { transform: none; } }
+  @keyframes outDown { to { transform: translateY(100%); } }
+  #corner { position: fixed; left: 0; top: 0; width: 44px; height: 44px; z-index: 50; }
+  /* launcher */
+  #launcher { position: fixed; inset: 0; z-index: 100; background: radial-gradient(120% 80% at 50% 0%, #3a1c12 0%, #0b0b0b 60%);
+    color: #fff; display: flex; flex-direction: column; justify-content: center; padding: 32px 24px calc(32px + env(safe-area-inset-bottom)); box-sizing: border-box; }
+  #launcher[hidden] { display: none; }
+  #launcher .wrap { max-width: 380px; margin: 0 auto; width: 100%; }
+  #launcher h1 { font-size: 28px; margin: 0 0 6px; letter-spacing: -.01em; }
+  #launcher p { color: #b9b9b9; margin: 0 0 28px; font-size: 15px; line-height: 1.45; }
+  #launcher button { display: block; width: 100%; text-align: left; border: 0; border-radius: 14px; margin: 0 0 10px;
+    padding: 15px 18px; font: inherit; font-size: 16px; color: #fff; background: #1d1d1d; cursor: pointer; }
+  #launcher button small { display: block; color: #9a9a9a; font-size: 13px; margin-top: 2px; }
+  #launcher button.primary { background: #ff6a3d; color: #1a0d07; font-weight: 600; }
+  #launcher button.primary small { color: #4a2515; }
+  #ios-tip { margin-top: 18px; padding: 12px 14px; border-radius: 12px; background: #262626; font-size: 14px; color: #ddd; line-height: 1.45; }
+  .foot { margin-top: 18px; font-size: 12.5px; color: #8a8a8a; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="corner" aria-hidden="true"></div>
+<div id="launcher">
+  <div class="wrap">
+    <h1>Zostel Nights</h1>
+    <p>Interactive prototype. Pick where to start. It opens full screen.</p>
+    <button class="primary" data-flow="main">Main flow<small>Search, book and level up — starts on Home</small></button>
+    <button data-flow="checkout">Check-out day · 23 Jan<small>Starts on the notification</small></button>
+    <button data-flow="intro">First-time intro<small>Intro 1 → 2 → 3 → Zostel Nights</small></button>
+    <button data-flow="short">Booking 1 night short<small>Confirmation screen</small></button>
+    <div id="ios-tip" hidden>For true full screen on iPhone: tap <b>Share</b> → <b>Add to Home Screen</b>, then open Zostel Nights from its icon.</div>
+    <div class="foot">Tap anywhere that isn't a button to see what's tappable. Hold the top-left corner for 1.5 s to come back here.</div>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
